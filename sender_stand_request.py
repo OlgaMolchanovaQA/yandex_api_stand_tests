@@ -10,17 +10,7 @@ import requests
 #на результат выполнения запроса.
 import data
 
-# Определяем функцию get_docs, которая не принимает параметров
-def get_docs():
-    # Выполняем GET-запрос к URL, который складывается из базового URL-адреса сервиса
-    # и пути к документации, заданных в модуле конфигурации
-    # Функция возвращает объект ответа от сервера
-    return requests.get(configuration.URL_SERVICE + configuration.DOC_PATH)
-
-def get_logs():
-    return requests.get(configuration.URL_SERVICE + configuration.LOG_MAIN_PATH,params={"count":20})
-def get_users_table():
-    return requests.get(configuration.URL_SERVICE + configuration.USERS_TABLE_PATH)
+# Определение функции post_new_user для отправки POST-запроса на создание нового пользователя
 def post_new_user(body):
     # Выполнение POST-запроса с использованием URL из конфигурационного файла, тела запроса и заголовков
     # URL_SERVICE и CREATE_USER_PATH объединяются для формирования полного URL для запроса
@@ -30,5 +20,19 @@ def post_new_user(body):
                          json=body,
                          headers=data.headers)
 
-def post_products_kits(products_ids):
-    return requests.post(configuration.URL_SERVICE + configuration.PRODUCTS_KITS_PATH, json = products_ids)
+# Вызов функции post_new_user с телом запроса для создания нового пользователя из модуля data
+response = post_new_user(data.user_body)
+
+
+# Определение функции для отправки POST-запроса создания нового набора. Два параметра: kit_body — тело запроса, auth_token — токен авторизации.
+def post_new_client_kit(kit_body,auth_token):
+    # Отправка POST-запроса с использованием URL из конфигурации, данных о наборах и токене авторизации
+    auth_headers = data.headers.copy()
+    auth_headers["Authorization"] = "Bearer " + auth_token
+    # Возвращается объект ответа, полученный от сервера
+    return requests.post(configuration.URL_SERVICE + configuration.CREATE_PRODUCTS_KITS_PATH,
+                         json=kit_body,
+                         headers=auth_headers)
+
+# Вызов функции с передачей списка kit_body продуктов из файла data.py и токена авторизации
+response = post_new_client_kit(data.kit_body,data.headers["Authorization"])
